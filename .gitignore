@@ -1,0 +1,114 @@
+# This is a comprehensive .gitignore file for Flutter projects.
+# It excludes build artifacts, IDE files, cache files, and other
+# non-essential or automatically generated files, keeping the repository clean.
+
+## 1. General and OS Files 💻
+
+# OS generated files
+.DS_Store
+Thumbs.db
+
+# Swap files
+*.swp
+*~
+~*
+
+# Class files, compiled code, logs, and build artifacts
+*.class
+*.log
+*.pyc
+*.o
+*.obj
+
+# Directory history and working dir migration
+.history
+migrate_working_dir/
+
+# Atom configuration (optional, uncomment if you use Atom)
+#.atom/
+
+## 2. Flutter/Dart/Pub related 🎯
+
+# Dart tools and caches
+.dart_tool/
+.pub-cache/
+.pub/
+.flutter-plugins-dependencies
+
+# Generated directories and build outputs
+/build/
+/coverage/
+**/doc/api/
+/test/.test_tmp/
+
+# Android/iOS specific build output
+**/ios/Flutter/.last_build_id
+
+## 3. Android Specific Files 🤖
+
+# Android Studio/Gradle build output
+/android/.gradle/
+/android/**/local.properties
+/android/app/build/
+/android/app/debug/
+/android/app/profile/
+/android/app/release/
+/android/key.properties
+/android/captures/
+/android/gradle-wrapper-v8.distribution.zip # or any other version
+
+# Keystores (DO NOT commit these!)
+*.jks
+*.keystore
+
+## 4. iOS Specific Files 🍎
+
+# Xcode build artifacts
+/ios/.symlinks/
+/ios/Flutter/Generated.xcconfig
+/ios/build/
+/ios/*.xcworkspace
+/ios/DerivedData/
+
+# Pods dependencies (re-downloaded on clean setup)
+/ios/Pods/
+/ios/.buildlog/
+
+## 5. IDE and Editor Files (IntelliJ, VS Code, etc.) 🛠️
+
+# IntelliJ IDEA/Android Studio files
+.idea/
+*.iml
+*.iws
+*.ipr
+
+# VS Code (Uncomment the line below if you wish to exclude configuration)
+# The .vscode folder often contains launch configuration and tasks you
+# *do* want in version control, so it's commented out by default.
+#.vscode/
+
+# Swift Package Manager (SPM) files
+.swiftpm/
+
+## 6. Version Control and Tooling ⚙️
+
+# Subversion and Git working directories
+.svn/
+.git/
+.gitignore # If you ever wanted to ignore itself (rare)
+
+## 7. Symbolication and Obfuscation 🛡️
+
+# Used for crash reporting and deobfuscation
+app.*.symbols
+app.*.map.json
+
+# If you use fastlane (a mobile deployment tool)
+fastlane/report.xml
+fastlane/test_output
+
+## 8. Custom/Local Configuration (Add your own here) 📝
+
+# Example: Files that contain environment secrets or local settings
+# .env
+# config.local.json
