@@ -1,7 +1,6 @@
 import 'package:atmiya_sabha/shared/models/event_model.dart';
 import 'package:atmiya_sabha/student_app/features/events/event_list_detail_screen.dart';
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 
 class EventListScreen extends StatelessWidget {
   const EventListScreen({super.key});

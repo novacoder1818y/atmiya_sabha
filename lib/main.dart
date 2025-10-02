@@ -1,10 +1,15 @@
+import 'package:atmiya_sabha/firebase_options.dart';
 import 'package:atmiya_sabha/student_app/features/auth/auth_screen.dart';
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-void main() {
+Future<void> main() async {
   runApp(const ProviderScope(child: StudentApp()));
+  await Firebase.initializeApp(
+    options: DefaultFirebaseOptions.currentPlatform,
+  );
 }
 
 class StudentApp extends StatelessWidget {
