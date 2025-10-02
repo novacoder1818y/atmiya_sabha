@@ -1,15 +1,14 @@
-import 'package:atmiya_sabha/firebase_options.dart';
-import 'package:atmiya_sabha/student_app/features/auth/auth_screen.dart';
-import 'package:firebase_core/firebase_core.dart';
+import 'package:atmiya_sabha/student_app/features/auth/auth_wrapper.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:google_fonts/google_fonts.dart';
+import 'package:firebase_core/firebase_core.dart';
 
-Future<void> main() async {
-  runApp(const ProviderScope(child: StudentApp()));
+void main() async {
+  // These two lines are crucial for Firebase to work
+  WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp(
-    options: DefaultFirebaseOptions.currentPlatform,
+    // options: DefaultFirebaseOptions.currentPlatform, // Uncomment this line
   );
+  runApp(const StudentApp());
 }
 
 class StudentApp extends StatelessWidget {
@@ -18,30 +17,15 @@ class StudentApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
+      debugShowCheckedModeBanner: false,
       title: 'Atmiya Events',
       theme: ThemeData(
         primarySwatch: Colors.deepPurple,
-        scaffoldBackgroundColor: const Color(0xFFF8F7FF),
-        textTheme: GoogleFonts.interTextTheme(Theme.of(context).textTheme),
-        appBarTheme: const AppBarTheme(
-            backgroundColor: Colors.transparent,
-            elevation: 0,
-            centerTitle: true,
-            foregroundColor: Color(0xFF1A1A1A),
-            titleTextStyle: TextStyle(
-              fontFamily: 'Inter',
-              fontSize: 20,
-              fontWeight: FontWeight.w600,
-              color: Color(0xFF1A1A1A),
-            )
-        ),
+        scaffoldBackgroundColor: const Color(0xFFF8F9FA),
         inputDecorationTheme: InputDecorationTheme(
-          filled: true,
-          fillColor: Colors.white,
-          contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
           border: OutlineInputBorder(
             borderRadius: BorderRadius.circular(12),
-            borderSide: BorderSide.none,
+            borderSide: const BorderSide(color: Colors.grey),
           ),
           focusedBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(12),
@@ -49,8 +33,8 @@ class StudentApp extends StatelessWidget {
           ),
         ),
       ),
-      debugShowCheckedModeBanner: false,
-      home: const AuthScreen(),
+      // Set the AuthWrapper as the home screen
+      home: const AuthWrapper(),
     );
   }
 }
