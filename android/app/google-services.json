@@ -1,0 +1,48 @@
+{
+  "project_info": {
+    "project_number": "1010356951653",
+    "project_id": "atmiyasabha-b1bcf",
+    "storage_bucket": "atmiyasabha-b1bcf.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1010356951653:android:2d6f577c6d8792eb44848c",
+        "android_client_info": {
+          "package_name": "com.example.atmiya_sabha"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAbyk4hxNUYr4w_D6RbZMhvZ380f4upMXI"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1010356951653:android:0e0a0038492ad11944848c",
+        "android_client_info": {
+          "package_name": "com.example.atmiya_sabha_admin"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAbyk4hxNUYr4w_D6RbZMhvZ380f4upMXI"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
