@@ -5,42 +5,56 @@ import '../../../shared/models/event_model.dart';
 import '../../../shared/services/firestore_service.dart';
 import 'event_list_detail_screen.dart';
 
-// Converted to a StatelessWidget for simplicity as it no longer manages state.
-class AttendedEventsScreen extends StatelessWidget {
+class AttendedEventsScreen extends StatefulWidget {
   const AttendedEventsScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    // A single FirestoreService instance.
-    final FirestoreService firestoreService = FirestoreService();
+  State<AttendedEventsScreen> createState() => _AttendedEventsScreenState();
+}
 
+class _AttendedEventsScreenState extends State<AttendedEventsScreen> {
+  late final Stream<List<Event>> _attendedEventsStream;
+
+  @override
+  void initState() {
+    super.initState();
+    _attendedEventsStream = FirestoreService().getAttendedEventsStream();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
         title: const Text('My Attended Events'),
-        centerTitle: true,
       ),
-      // The body is now directly the StreamBuilder without the search bar Column.
       body: StreamBuilder<List<Event>>(
-        stream: firestoreService.getAttendedEventsStream(),
+        stream: _attendedEventsStream,
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
             return const Center(child: CircularProgressIndicator());
           }
           if (snapshot.hasError) {
-            return const Center(child: Text('Could not load attended events.'));
+            return const Center(
+              child: Padding(
+                padding: EdgeInsets.all(16.0),
+                child: Text(
+                  'Could not load events. Please ensure you have created the required Firestore index (check the console for a link).',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(color: Colors.red),
+                ),
+              ),
+            );
           }
           if (!snapshot.hasData || snapshot.data!.isEmpty) {
             return const Center(
               child: Text(
                 'You have not attended any events yet.',
-                style: TextStyle(fontSize: 16, color: Colors.grey),
+                style: TextStyle(fontSize: 18, color: Colors.grey),
               ),
             );
           }
 
-          // No filtering is needed anymore. The 'events' list is used directly.
           final events = snapshot.data!;
-
           return ListView.builder(
             padding: const EdgeInsets.all(16),
             itemCount: events.length,
@@ -49,11 +63,6 @@ class AttendedEventsScreen extends StatelessWidget {
               return Card(
                 margin: const EdgeInsets.only(bottom: 12),
                 color: Colors.green.shade50,
-                elevation: 2,
-                shadowColor: Colors.green.withOpacity(0.1),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
                 child: ListTile(
                   leading: const Icon(Icons.check_circle, color: Colors.green),
                   title: Text(event.name, style: const TextStyle(fontWeight: FontWeight.bold)),

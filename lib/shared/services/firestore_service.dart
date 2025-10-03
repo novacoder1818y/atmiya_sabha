@@ -63,18 +63,28 @@ class FirestoreService {
   // Gets a stream of only the events the user HAS attended.
   Stream<List<Event>> getAttendedEventsStream() {
     final user = _auth.currentUser;
-    if (user == null) return Stream.value([]);
+    if (user == null) {
+      return Stream.value([]);
+    }
 
+    // This query is now simpler and does NOT require a composite index.
     return _db
         .collection('events')
-        .orderBy('date', descending: true)
-         .where('attendeeUIDs', arrayContains: user.uid)
+    // 1. Find all event documents where the 'attendeeUIDs' array contains the user's ID.
+        .where('attendeeUIDs', arrayContains: user.uid)
+    // NOTE: The .orderBy('date', descending: true) has been REMOVED from the query.
         .withConverter(
       fromFirestore: Event.fromFirestore,
       toFirestore: (Event event, _) => event.toFirestore(),
     )
         .snapshots()
-        .map((snapshot) => snapshot.docs.map((doc) => doc.data()).toList());
+        .map((snapshot) {
+      final events = snapshot.docs.map((doc) => doc.data()).toList();
+      // 2. We now sort the list manually in the app after receiving it.
+      // This sorts with the newest (most recent) attended event first.
+      events.sort((a, b) => b.date.compareTo(a.date));
+      return events;
+    });
   }
 
   // Checks if the current user has attended a SPECIFIC event.

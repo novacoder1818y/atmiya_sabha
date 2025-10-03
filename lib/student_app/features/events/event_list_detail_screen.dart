@@ -21,11 +21,15 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
   @override
   void initState() {
     super.initState();
-    // Check the attendance status when the screen first loads
     _hasAttendedFuture = _firestoreService.hasUserAttended(widget.event.id);
   }
 
-  // --- ATTENDANCE LOGIC ---
+  void _refreshAttendanceStatus() {
+    setState(() {
+      _hasAttendedFuture = _firestoreService.hasUserAttended(widget.event.id);
+    });
+  }
+
   Future<void> _markAttendance(String eventId) async {
     setState(() => _isLoading = true);
     final result = await _firestoreService.markAttendance(eventId);
@@ -33,42 +37,26 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
     if (mounted) {
       _showResultSnackbar(result);
       if (result == "Success") {
-        _refreshAttendanceStatus(); // Refresh the UI to hide the forms
+        _refreshAttendanceStatus();
       }
     }
   }
 
   void _showResultSnackbar(String result) {
-    Color backgroundColor = Colors.red;
-    if (result == "Success") backgroundColor = Colors.green;
-    if (result.startsWith("Info:")) backgroundColor = Colors.orange;
-
+    Color backgroundColor = result == "Success" ? Colors.green : (result.startsWith("Info:") ? Colors.orange : Colors.red);
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
       content: Text(result.replaceFirst("Info: ", "")),
       backgroundColor: backgroundColor,
     ));
   }
 
-  // This method tells the screen to re-check the attendance status
-  void _refreshAttendanceStatus() {
-    setState(() {
-      _hasAttendedFuture = _firestoreService.hasUserAttended(widget.event.id);
-    });
-  }
-
-  // --- UI ACTION HANDLERS ---
   Future<void> _onScanButtonPressed() async {
-    final scannedCode = await Navigator.of(context).push<String>(
-      MaterialPageRoute(builder: (_) => const QrScannerScreen()),
-    );
+    final scannedCode = await Navigator.of(context).push<String>(MaterialPageRoute(builder: (_) => const QrScannerScreen()));
     if (scannedCode != null) {
       if (scannedCode == widget.event.id) {
         await _markAttendance(scannedCode);
       } else {
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-          content: Text('Scanned QR code does not match this event.'),
-          backgroundColor: Colors.orange,
-        ));
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Scanned QR code does not match this event.'), backgroundColor: Colors.orange));
       }
     }
   }
@@ -87,19 +75,13 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
       appBar: AppBar(
         title: const Text("Event Details"),
         actions: [
-          // This FutureBuilder conditionally shows the scan button
           FutureBuilder<bool>(
             future: _hasAttendedFuture,
             builder: (context, snapshot) {
-              // If attended (true) or still loading, show nothing.
-              if (snapshot.data == true || snapshot.connectionState == ConnectionState.waiting) {
+              if (snapshot.data == true || snapshot.connectionState != ConnectionState.done) {
                 return const SizedBox.shrink();
               }
-              // Only show the button if NOT attended (false).
-              return IconButton(
-                icon: const Icon(Icons.qr_code_scanner_rounded, size: 28),
-                onPressed: _onScanButtonPressed,
-              );
+              return IconButton(icon: const Icon(Icons.qr_code_scanner_rounded, size: 28), onPressed: _onScanButtonPressed);
             },
           ),
         ],
@@ -108,28 +90,32 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // ... (Image and basic event info UI remains the same)
+            if (widget.event.imageUrl != null)
+              Image.network(widget.event.imageUrl!, height: 250, width: double.infinity, fit: BoxFit.cover, errorBuilder: (c, o, s) => _buildPlaceholderImage())
+            else
+              _buildPlaceholderImage(),
             Padding(
               padding: const EdgeInsets.all(20.0),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // ... (Title, Date, Description UI remains the same)
+                  Text(widget.event.name, style: const TextStyle(fontSize: 26, fontWeight: FontWeight.bold)),
+                  const SizedBox(height: 24),
+                  InfoRow(icon: Icons.calendar_today, title: 'DATE', value: DateFormat.yMMMMEEEEd().format(widget.event.date.toDate())),
+                  const SizedBox(height: 16),
+                  InfoRow(icon: Icons.access_time_filled_rounded, title: 'TIME', value: DateFormat.jm().format(widget.event.date.toDate())),
                   const Divider(height: 40),
-
-                  // This FutureBuilder decides which widget to show:
-                  // the confirmation message or the manual entry form.
+                  const Text('About Event', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
+                  const SizedBox(height: 10),
+                  Text(widget.event.description, style: TextStyle(fontSize: 16, color: Colors.grey.shade700, height: 1.5)),
+                  const Divider(height: 40),
                   FutureBuilder<bool>(
                     future: _hasAttendedFuture,
                     builder: (context, snapshot) {
                       if (snapshot.connectionState == ConnectionState.waiting) {
                         return const Center(child: CircularProgressIndicator());
                       }
-                      if (snapshot.data == true) {
-                        return _buildAttendanceConfirmation();
-                      } else {
-                        return _buildManualAttendanceForm();
-                      }
+                      return snapshot.data == true ? _buildAttendanceConfirmation() : _buildManualAttendanceForm();
                     },
                   ),
                 ],
@@ -141,57 +127,47 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
     );
   }
 
-  // Widget to show when the user HAS attended the event
-  Widget _buildAttendanceConfirmation() {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.green.shade50,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.green.shade200),
-      ),
-      child: const Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(Icons.check_circle, color: Colors.green, size: 28),
-          SizedBox(width: 12),
-          Text(
-            'You have attended this event!',
-            style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.green),
-          ),
-        ],
-      ),
-    );
-  }
+  Widget _buildPlaceholderImage() => Container(height: 250, width: double.infinity, color: Colors.deepPurple.shade50, child: const Icon(Icons.event, size: 80, color: Colors.deepPurple));
 
-  // Widget to show the manual entry form when the user has NOT attended
-  Widget _buildManualAttendanceForm() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const Text('Mark Attendance Manually', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
-        const SizedBox(height: 12),
-        Text("Enter the Event ID provided by the admin.", style: TextStyle(fontSize: 14, color: Colors.grey.shade700)),
-        const SizedBox(height: 16),
-        Row(
-          children: [
-            Expanded(
-              child: TextField(
-                controller: _manualIdController,
-                decoration: const InputDecoration(labelText: 'Enter Event ID', border: OutlineInputBorder()),
-              ),
-            ),
-            const SizedBox(width: 12),
-            _isLoading
-                ? const CircularProgressIndicator()
-                : ElevatedButton(
-              onPressed: _onManualSubmit,
-              child: const Icon(Icons.send),
-            ),
-          ],
-        ),
-      ],
-    );
+  Widget _buildAttendanceConfirmation() => Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(color: Colors.green.shade50, borderRadius: BorderRadius.circular(12), border: Border.all(color: Colors.green.shade200)),
+      child: const Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+        Icon(Icons.check_circle, color: Colors.green, size: 28),
+        SizedBox(width: 12),
+        Text('You have attended this event!', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.green)),
+      ]));
+
+  Widget _buildManualAttendanceForm() => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+    const Text('Mark Attendance Manually', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
+    const SizedBox(height: 12),
+    Text("Enter the Event ID provided by the admin.", style: TextStyle(fontSize: 14, color: Colors.grey.shade700)),
+    const SizedBox(height: 16),
+    Row(children: [
+      Expanded(child: TextField(controller: _manualIdController, decoration: const InputDecoration(labelText: 'Enter Event ID', border: OutlineInputBorder()))),
+      const SizedBox(width: 12),
+      _isLoading ? const CircularProgressIndicator() : ElevatedButton(onPressed: _onManualSubmit, style: ElevatedButton.styleFrom(padding: const EdgeInsets.all(16)), child: const Icon(Icons.send)),
+    ]),
+  ]);
+}
+
+class InfoRow extends StatelessWidget {
+  final IconData icon;
+  final String title;
+  final String value;
+  const InfoRow({super.key, required this.icon, required this.title, required this.value});
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Icon(icon, color: Colors.deepPurple, size: 20),
+      const SizedBox(width: 16),
+      Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text(title, style: TextStyle(fontSize: 12, color: Colors.grey.shade600, fontWeight: FontWeight.bold)),
+        const SizedBox(height: 4),
+        Text(value, style: const TextStyle(fontSize: 16)),
+      ])),
+    ]);
   }
 }
 
