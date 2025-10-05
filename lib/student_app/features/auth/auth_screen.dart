@@ -1,4 +1,4 @@
-import 'package:atmiya_sabha/shared/services/auth_service.dart';
+import 'package:atmiya_sabha/services/auth_service.dart';
 import 'package:atmiya_sabha/student_app/features/verify_email_screen.dart';
 import 'package:flutter/material.dart';
 import '../home/home_screen.dart';
